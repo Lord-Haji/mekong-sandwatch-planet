@@ -9,7 +9,7 @@ Global Software Engineering 2026, Team B. This is a clean rebuild (2026/12/10). 
 
 ## Open the web app
 
-Live: https://lord-haji.github.io/mekong-sandwatch-planet/ (rebuilt from `webapp/` by `.github/workflows/pages.yml` on every push to `main`).
+Live: https://gse-team5.github.io/mekong-sandwatch-planet/ (rebuilt from `webapp/` by `.github/workflows/pages.yml` on every push to `main`).
 
 To run it locally:
 
