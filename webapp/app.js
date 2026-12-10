@@ -51,6 +51,7 @@
     dates.forEach((d) => { html += `<option value="d:${d}">${fmtDate(d)}</option>`; });
     periodSel.innerHTML = html + "</optgroup>";
   })();
+  (D.reaches || [...new Set(hotspots.map((h) => h.reach))].sort()).forEach((r) => { $("#f-reach").insertAdjacentHTML("beforeend", `<option value="${esc(r)}">${esc(r)}</option>`); });
   periodSel.addEventListener("change", () => { state.period = periodSel.value; render(); });
   $("#f-reach").addEventListener("change", (e) => { state.reach = e.target.value; render(); });
   $("#f-fixed").addEventListener("change", (e) => { state.hideFixed = e.target.checked; render(); });
@@ -117,9 +118,11 @@
       m.on("click", () => select(h.id));
       m.addTo(hsLayer);
       if (top.has(h.id)) {
-        L.marker([h.lat, h.lon], { opacity: 0, interactive: false, keyboard: false })
-          .bindTooltip(String(h.rank), { permanent: true, direction: "right", offset: [radius(h), 0], className: "rank-label" })
-          .addTo(hsLayer);
+        const r = radius(h);
+        L.marker([h.lat, h.lon], {
+          interactive: false, keyboard: false,
+          icon: L.divIcon({ className: "rank-label", html: String(h.rank), iconSize: null, iconAnchor: [-(r + 3), 9] }),
+        }).addTo(hsLayer);
       }
       markers[h.id] = m;
     });
@@ -241,7 +244,7 @@
     const el = $("#detail");
     el.innerHTML = `
       <button class="btn back" id="back">← All hotspots</button>
-      <div><span class="muted">Rank ${h.rank} of ${hotspots.length} · ${h.reach} stretch</span><h2>${h.id}</h2></div>
+      <div><span class="muted">Rank ${h.rank} of ${hotspots.length} · ${h.reach}</span><h2>${h.id}</h2></div>
       <div class="card"><h3>Why it was flagged</h3><p class="why">${esc(h.why)}</p>
         <div class="badges"><span class="badge">score ${h.score}</span>${h.at_bank_share >= 0.5 ? '<span class="badge">mostly at the bank</span>' : '<span class="badge">mid-river</span>'}${h.possible_fixed_structure ? '<span class="badge">possible fixed structure</span>' : ""}</div></div>
       <div class="card"><h3>Every image date</h3><div class="timeline">${tl}</div>
@@ -282,7 +285,7 @@
   });
   $("#dates-table").innerHTML = `<tr><th>Date</th><th>River clear</th><th>Boats detected</th><th>Mid-river</th></tr>` +
     dates.map((d) => { const p = D.per_date[d] || {}; return `<tr><td>${fmtDate(d)}</td><td>${p.clear_pct ?? "–"}%</td><td>${p.detections ?? "–"}</td><td>${p.mid_river ?? "–"}</td></tr>`; }).join("");
-  $("#hs-table").innerHTML = `<tr><th>Rank</th><th>ID</th><th>Stretch</th><th>Seen</th><th>Boats/visit</th><th>Length</th><th>Lat, lon</th><th>Note</th></tr>` +
+  $("#hs-table").innerHTML = `<tr><th>Rank</th><th>ID</th><th>River</th><th>Seen</th><th>Boats/visit</th><th>Length</th><th>Lat, lon</th><th>Note</th></tr>` +
     hotspots.map((h) => `<tr><td>${h.rank}</td><td>${h.id}</td><td>${h.reach}</td><td>${h.n_seen}/${h.n_clear}</td><td>${h.mean_boats}</td><td>${h.median_length_m} m</td><td>${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}</td><td>${h.possible_fixed_structure ? "possible fixed structure" : h.at_bank_share >= 0.5 ? "at bank" : ""}</td></tr>`).join("");
 
   /* ---------- about tab ---------- */
@@ -290,7 +293,7 @@
   const rv = D.review;
   $("#about").innerHTML = `
     <h2>How this map is made</h2>
-    <p>Sand mining in the Mekong is linked to riverbank collapse and a sinking delta, and it is hard to watch from the ground. Barges and dredgers that keep returning to the same place are a visible sign of it. This map shows where that happens on the Tien River at Tan Chau, from satellite images.</p>
+    <p>Sand mining in the Mekong is linked to riverbank collapse and a sinking delta, and it is hard to watch from the ground. Barges and dredgers that keep returning to the same place are a visible sign of it. This map shows where that happens on the Tien and Hau rivers around Tan Chau (An Giang, Vietnam), from satellite images.</p>
     <h3>Steps</h3>
     <ol>
       <li><b>River area.</b> River outline from OpenStreetMap plus a 75 m margin for boats moored at the bank (${D.channel_km2} km² of channel watched).</li>
@@ -308,6 +311,7 @@
       <li>${dates.length} dates is enough to see repeat patterns, not every visit. Boats present between image dates are missed.</li>
       <li>Ferries, fishing boats and houseboats also count as boats. Places with the same size and position every time are flagged as possible fixed structures.</li>
       <li>Very small boats (under ~15 m) are hard to see at 3 m pixels.</li>
+      <li>The study area covers the Tien River from the Cambodian border reach down to Tan Chau town, and the Hau River north of Chau Doc. The wide Tien reach east of Tan Chau (towards Hong Ngu) is not included yet.</li>
     </ul>
     <h3>Data and licence</h3>
     <p>Imagery: PlanetScope © Planet Labs PBC, used under the Education and Research programme. Raw images are not published; only derived positions and counts are. River outline: © OpenStreetMap contributors (ODbL). Basemaps: Esri gray canvas and Esri World Imagery.</p>
@@ -323,5 +327,7 @@
   function render() { renderTiles(); renderChart(); renderList(); renderMap(); }
   render();
 })();
+
+
 
 

@@ -1,7 +1,7 @@
 # Task Tracker – Mekong Sand Watch (PlanetScope rebuild)
 
 Fresh start on 2026/12/10. Old Sentinel-1 pipeline and results are set aside.
-Goal: a public web map of places on the Tien River at Tan Chau where boats and sand barges keep gathering, built from 3 m PlanetScope images.
+Goal: a public web map of places on the Mekong around Tan Chau (Tien and Hau rivers) where boats and sand barges keep gathering, built from 3 m PlanetScope images.
 
 **Status key:** Done · In progress · Not started
 
@@ -59,5 +59,7 @@ Goal: a public web map of places on the Tien River at Tan Chau where boats and s
 
 ## Log
 
-- 2026/12/10 – Started fresh repo. River area built from OpenStreetMap (P02). Archive search found 55 usable dates (P03). Planet quota: 2,468.63 of 3,000 km² already used this month, so 8 dates were ordered (P04). Weekly report No. 6 written.
+- 2026/12/10 – Started fresh repo. River area built from OpenStreetMap (P02). Archive search found 55 usable dates (P03). Planet quota: 2,468.63 of 3,000 km² already used this month, so 8 dates were ordered (P04). Weekly report No. 6 written. Private GitHub repo created (Lord-Haji/mekong-sandwatch-planet).
+- 2026/12/10 – Found that the study box (taken from the old project) covers the Tien River from the north down to Tan Chau town plus the Hau River north of Chau Doc, but cuts off the wide Tien reach east of Tan Chau (towards Hong Ngu). Kept for v1 because orders were already placed and quota is nearly used up; hotspots are now labelled by river. Add the eastern reach after the quota resets.
+
 

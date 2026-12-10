@@ -14,7 +14,7 @@ from shapely.geometry import LineString, Polygon, box, mapping, shape
 from shapely.ops import polygonize, transform, unary_union
 from pyproj import Transformer
 
-from common import BBOX, DATA, RIVER_AREA, TARGET_CRS, write_json
+from common import BBOX, DATA, OUT, RIVER_AREA, TARGET_CRS, write_json
 
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 MARGIN_M = 75
@@ -98,7 +98,7 @@ def main() -> None:
         "type": "FeatureCollection",
         "features": [{
             "type": "Feature",
-            "properties": {"name": "Tien River at Tan Chau (study area)",
+            "properties": {"name": "Tien and Hau rivers around Tan Chau (study area)",
                            "source": "OpenStreetMap contributors (ODbL), river polygons + 75 m margin",
                            "water_km2": round(w.area / 1e6, 2),
                            "area_km2": round(area.area / 1e6, 2)},
@@ -107,8 +107,24 @@ def main() -> None:
     })
     print(f"Wrote {RIVER_AREA}")
 
+    # named river parts (used to label hotspots by river)
+    names = {"Sông Tiền": "Tien River", "Sông Hậu": "Hau River"}
+    named = []
+    for el in osm["elements"]:
+        nm = names.get(el.get("tags", {}).get("name"))
+        if not nm or el["type"] != "relation":
+            continue
+        ps = to_polygons({"elements": [el]})
+        if ps:
+            g = unary_union(ps).intersection(out.buffer(0.002))
+            if not g.is_empty:
+                named.append({"type": "Feature", "properties": {"river": nm}, "geometry": mapping(g.simplify(0.0002))})
+    write_json(OUT / "rivers_named.geojson", {"type": "FeatureCollection", "features": named})
+    print(f"Wrote outputs/rivers_named.geojson ({', '.join(f['properties']['river'] for f in named)})")
+
 
 if __name__ == "__main__":
     main()
+
 
 

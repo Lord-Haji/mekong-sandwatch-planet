@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 
 import numpy as np
 import rasterio
+from shapely.geometry import Point, shape
 from sklearn.cluster import DBSCAN
 
 from common import OUT, PIXEL_M, RIVER_AREA, WEB_DATA, WORK, read_json, write_json
@@ -70,11 +71,15 @@ def main() -> None:
     keys = list(groups)
     clear = clear_at([centers[k] for k in keys], dates, tr)
 
-    lat_all = [f["geometry"]["coordinates"][1] for f in feats] or [0]
-    lo, hi = min(lat_all), max(lat_all)
-    def reach(lat):
-        t = (lat - lo) / max(hi - lo, 1e-9)
-        return "South" if t < 1 / 3 else ("Central" if t < 2 / 3 else "North")
+    rivers = [(f["properties"]["river"], shape(f["geometry"]).buffer(0.001))
+              for f in read_json(OUT / "rivers_named.geojson")["features"]]
+
+    def reach(lon, lat):
+        p = Point(lon, lat)
+        for name, g in rivers:
+            if g.contains(p):
+                return name
+        return "Side channel"
 
     hotspots = []
     for i, k in enumerate(keys):
@@ -104,7 +109,7 @@ def main() -> None:
             "median_length_m": round(float(np.median([f["properties"]["length_m"] for f in fs])), 1),
             "position_spread_m": round(spread, 1), "at_bank_share": round(at_bank_share, 2),
             "possible_fixed_structure": bool(fixed), "score": round(score, 3),
-            "reach": reach(float(np.mean(lats))),
+            "reach": reach(float(np.mean(lons)), float(np.mean(lats))),
             "detection_ids": [f["properties"]["id"] for f in fs],
         })
 
@@ -145,7 +150,8 @@ def main() -> None:
     review = OUT / "review_results.json"
     data = {
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "area": "Tien River (Mekong) at Tan Chau, Vietnam",
+        "area": "Tien and Hau rivers (Mekong) around Tan Chau, An Giang, Vietnam",
+        "reaches": sorted({h["reach"] for h in hotspots}),
         "dates": dates,
         "per_date": {d: {**per_date.get(d, {}), "clear_pct": pre["dates"][d]["clear_pct"]} for d in dates},
         "params": {"link_m": LINK_M, "min_dates": MIN_DATES, "min_persistence": MIN_PERSIST,
@@ -164,3 +170,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

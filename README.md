@@ -1,6 +1,6 @@
 # Mekong Sand Watch – PlanetScope boat hotspots (Tan Chau)
 
-A public web map of places on the Tien River (Mekong) at Tan Chau, Vietnam, where boats and sand barges keep gathering over the dry season. It's built from 3 m PlanetScope satellite images.
+A public web map of places on the Mekong around Tan Chau, Vietnam (Tien River down to Tan Chau town, and the Hau River north of Chau Doc), where boats and sand barges keep gathering over the dry season. It's built from 3 m PlanetScope satellite images.
 
 **What it is:** a map that shows *where boat activity keeps coming back*, ranked, with the evidence for each place.
 **What it is not:** proof of mining, a sand-volume estimate, or a live alert system (Planet images reach us about 30 days late).
@@ -63,3 +63,4 @@ webapp/        the public map (index.html, app.js, style.css, data/data.js)
 review/        visual-check sample list and labels (chips themselves are local only)
 TASK_TRACKER.md  every step, in plain words, with status
 ```
+
