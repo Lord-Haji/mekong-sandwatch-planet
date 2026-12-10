@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+# Raw and intermediate PlanetScope data stay local (Planet licence: no redistribution)
+data/
+# Image chips cut from Planet scenes are also Planet imagery
+review/chips/
+*.tif
+*.tiff
+*.zip
+.DS_Store
+Thumbs.db

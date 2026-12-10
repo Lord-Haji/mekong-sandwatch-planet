@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mekong Sand Watch – Tan Chau boat hotspots</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <div>
+      <h1>Mekong Sand Watch</h1>
+      <p class="sub">Where boats and sand barges keep gathering on the Tien River at Tan Chau, Vietnam</p>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" aria-selected="true" data-tab="map">Map</button>
+    <button role="tab" aria-selected="false" data-tab="data">Data</button>
+    <button role="tab" aria-selected="false" data-tab="about">Method &amp; limits</button>
+  </nav>
+</header>
+
+<main>
+  <!-- MAP TAB -->
+  <section id="tab-map" class="tab-panel" role="tabpanel">
+    <aside class="side" aria-label="Hotspots">
+      <div class="tiles" id="tiles"></div>
+
+      <div class="filters" role="group" aria-label="Filters">
+        <label>Period
+          <select id="f-period"></select>
+        </label>
+        <label>Stretch
+          <select id="f-reach">
+            <option value="all">Whole river</option>
+            <option value="North">North</option>
+            <option value="Central">Central</option>
+            <option value="South">South</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="f-fixed"> Hide possible fixed structures</label>
+        <label class="check"><input type="checkbox" id="f-dets" checked> Show single detections</label>
+      </div>
+
+      <figure class="chart-card">
+        <figcaption>
+          <span class="chart-title">Boats detected per image date</span>
+          <button class="link-btn" id="chart-table-toggle" aria-expanded="false">Table</button>
+        </figcaption>
+        <div id="chart" class="chart" role="img" aria-label="Bar chart of boats detected per image date"></div>
+        <div id="chart-tip" class="tip" role="status" hidden></div>
+        <table id="chart-table" class="mini-table" hidden></table>
+      </figure>
+
+      <div id="list-wrap">
+        <div class="list-head">
+          <h2>Ranked hotspots</h2>
+          <span id="list-count" class="muted"></span>
+        </div>
+        <div class="legend" aria-label="Legend">
+          <span class="lg"><i class="sw p1"></i>35–50% of clear dates</span>
+          <span class="lg"><i class="sw p2"></i>50–75%</span>
+          <span class="lg"><i class="sw p3"></i>75–100%</span>
+          <span class="lg"><i class="sw ring"></i>possible fixed structure</span>
+        </div>
+        <ol id="list" class="hs-list"></ol>
+      </div>
+
+      <div id="detail" class="detail" hidden></div>
+    </aside>
+    <div id="map" class="map" aria-label="Map of hotspots"></div>
+  </section>
+
+  <!-- DATA TAB -->
+  <section id="tab-data" class="tab-panel page" role="tabpanel" hidden>
+    <div class="page-inner">
+      <h2>Download the data</h2>
+      <p>Everything here is derived from the satellite images: positions, counts and sizes. No PlanetScope images are included, because Planet's licence does not allow publishing them.</p>
+      <div class="downloads">
+        <button class="btn" id="dl-geojson">Hotspots (GeoJSON)</button>
+        <button class="btn" id="dl-csv">Hotspots (CSV)</button>
+        <button class="btn" id="dl-dets">All detections (CSV)</button>
+      </div>
+      <h3>Image dates</h3>
+      <table class="table" id="dates-table"></table>
+      <h3>Hotspots</h3>
+      <div class="table-scroll"><table class="table" id="hs-table"></table></div>
+    </div>
+  </section>
+
+  <!-- ABOUT TAB -->
+  <section id="tab-about" class="tab-panel page" role="tabpanel" hidden>
+    <div class="page-inner prose" id="about"></div>
+  </section>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
