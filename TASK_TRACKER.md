@@ -57,13 +57,13 @@ Goal: a public web map of places on the Mekong around Tan Chau (Tien and Hau riv
 | ID | Task | What it means | Status | Output |
 |---|---|---|---|---|
 | P17 | Docs and data description | README, method, data description and limits, so the team and teacher can follow and rerun it. | Done | `README.md`, Method & limits tab |
+| P18 | Polish and publish | Design and wording pass on the web app, repo made public without local AI-tool files, web app put on GitHub Pages. | Done | https://lord-haji.github.io/mekong-sandwatch-planet/ |
 
 ## Next
 
 - Add the Tien reach east of Tan Chau (towards Hong Ngu) when the Planet quota resets.
 - More dates (we used 8 of 55 available) to firm up the hotspots, also quota-limited.
 - Team check of the review chips (P14b) and a look at the top hotspots on Google Maps / Sentinel-2.
-- Publish the web map (GitHub Pages) once the team agrees.
 
 ## Log
 
@@ -74,3 +74,4 @@ Goal: a public web map of places on the Mekong around Tan Chau (Tien and Hau riv
 - 2026/12/10 – First visual check gave only ~65% precision: most false detections were "dark" water between bright boats, caused by the boats raising the local water average. Fixed with a two-pass water average and by ignoring dark-only patches. Second check: 88% precision.
 - 2026/12/10 – First hotspot method (linking nearby points) chained a 2 km busy reach into one blob, so switched to 150 m cells with a density rule. 20 Feb (3 days after Tết) has far fewer boats, which fits the holiday.
 - 2026/12/10 – OpenStreetMap shows the Vinh Xuong river border checkpoint and ferry 1.5–3 km north of the top hotspots, so those may partly be boats waiting for border clearance. Marked on the map. Weekly report No. 7 written (replaces No. 6 in Downloads).
+- 2026/12/10 – Design pass on the web app: one summary sentence instead of four number boxes, self-hosted Public Sans font, rank labels that no longer overlap, hotspot details replace the list on phones, plain-language edit of all texts. Repo made public (local `.claude/` and tool files ignored) and the web app published on GitHub Pages (P18).

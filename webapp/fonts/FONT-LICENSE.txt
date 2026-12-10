@@ -1,0 +1,3 @@
+Public Sans (variable font, latin and latin-ext subsets)
+Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org/open-font-license-official-text/

@@ -45,15 +45,16 @@ def main() -> None:
                             "rate": round(agree / len(both), 3) if both else None}
     main_r = res["reviewers"][names[0]]
     p_all, p_hs, p_out = main_r["all"], main_r["in_hotspots"], main_r["outside_hotspots"]
-    s = (f"{len(sample)} random detections were checked visually on the 3 m images by an AI reviewer (Claude). "
-         f"{p_all['boat']} were boats, {p_all['not_boat']} were not, {p_all['unclear']} were unclear "
-         f"(precision {round(100 * p_all['precision'])}%). Inside hotspots: {round(100 * (p_hs['precision'] or 0))}% "
-         f"({p_hs['boat']} of {p_hs['boat'] + p_hs['not_boat']}); outside hotspots: {round(100 * (p_out['precision'] or 0))}%.")
+    s = (f"An AI reviewer (Claude) looked at {len(sample)} random detections on the 3 m images. "
+         f"{p_all['boat']} were boats, {p_all['not_boat']} were not and {p_all['unclear']} were unclear, "
+         f"so {round(100 * p_all['precision'])}% of the decided ones were boats (the precision). "
+         f"Inside hotspots the precision was {round(100 * (p_hs['precision'] or 0))}% "
+         f"({p_hs['boat']} of {p_hs['boat'] + p_hs['not_boat']}); outside hotspots it was {round(100 * (p_out['precision'] or 0))}%.")
     if "agreement" in res and res["agreement"]["rate"] is not None:
-        s += (f" A second AI image model (Gemini), labelling independently, agreed on {round(100 * res['agreement']['rate'])}% "
-              f"of the chips both could decide.")
-    s += (" This checks how often a detection is really a boat (precision); it does not measure how many boats"
-          " were missed. A check by team members is still to do.")
+        s += (f" A second AI image model (Gemini) labelled the same chips on its own and agreed on "
+              f"{round(100 * res['agreement']['rate'])}% of the chips both could decide.")
+    s += (" This measures how often a detection is really a boat. It does not measure how many boats were missed."
+          " Team members have not checked the chips yet.")
     res["summary"] = s
     write_json(OUT / "review_results.json", res)
     print(s)

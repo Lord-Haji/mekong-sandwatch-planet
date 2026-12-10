@@ -208,12 +208,13 @@ def main() -> None:
     hotspots.sort(key=lambda h: (-h["score"], -h["mean_boats"]))
     for r, h in enumerate(hotspots, 1):
         h["id"] = f"H{r:02d}"; h["rank"] = r
-        why = (f"Boats were seen here on {h['n_seen']} of {h['n_clear']} clear dates "
-               f"({round(100 * h['persistence'])}%), {h['mean_boats']:g} on average per date (up to {h['max_boats']}). "
+        why = (f"The images show boats here on {h['n_seen']} of {h['n_clear']} clear dates "
+               f"({round(100 * h['persistence'])}%), {h['mean_boats']:g} on average per date and up to {h['max_boats']}. "
                f"That is about {h['density_x']:g} times the boat density of an average stretch of this river. "
-               f"Zone size {h['zone_km2']:g} km².")
+               f"The zone covers {h['zone_km2']:g} km².")
         if h["possible_fixed_structure"]:
-            why += " The object has the same size and position every time: it may be a fixed structure (pontoon, pier or fish cage) rather than moving barges."
+            why += (" The object has the same size and position on every date, so it may be a fixed structure"
+                    " such as a pontoon, pier or fish cage.")
         for note in h["near"]:
             why += " " + note
         h["why"] = why

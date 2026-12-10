@@ -11,3 +11,11 @@ review/chips/
 *.zip
 .DS_Store
 Thumbs.db
+
+# Local AI-assistant and tool files (not part of the project)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.impeccable/
+*.log
+

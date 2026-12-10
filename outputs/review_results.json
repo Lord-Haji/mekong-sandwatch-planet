@@ -51,5 +51,5 @@
   "agree": 96,
   "rate": 0.99
  },
- "summary": "120 random detections were checked visually on the 3 m images by an AI reviewer (Claude). 88 were boats, 12 were not, 20 were unclear (precision 88%). Inside hotspots: 96% (50 of 52); outside hotspots: 79%. A second AI image model (Gemini), labelling independently, agreed on 99% of the chips both could decide. This checks how often a detection is really a boat (precision); it does not measure how many boats were missed. A check by team members is still to do."
+ "summary": "An AI reviewer (Claude) looked at 120 random detections on the 3 m images. 88 were boats, 12 were not and 20 were unclear, so 88% of the decided ones were boats (the precision). Inside hotspots the precision was 96% (50 of 52); outside hotspots it was 79%. A second AI image model (Gemini) labelled the same chips on its own and agreed on 99% of the chips both could decide. This measures how often a detection is really a boat. It does not measure how many boats were missed. Team members have not checked the chips yet."
 }
