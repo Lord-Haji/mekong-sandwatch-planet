@@ -39,15 +39,15 @@
           </select>
         </label>
         <label class="check"><input type="checkbox" id="f-fixed"> Hide possible fixed structures</label>
-        <label class="check"><input type="checkbox" id="f-dets" checked> Show single detections</label>
+        <label class="check"><input type="checkbox" id="f-dets"> Show single detections</label>
       </div>
 
       <figure class="chart-card">
         <figcaption>
-          <span class="chart-title">Boats detected per image date</span>
+          <span class="chart-title">Boats seen mid-river, per image date</span>
           <button class="link-btn" id="chart-table-toggle" aria-expanded="false">Table</button>
         </figcaption>
-        <div id="chart" class="chart" role="img" aria-label="Bar chart of boats detected per image date"></div>
+        <div id="chart" class="chart" role="img" aria-label="Bar chart of boats seen mid-river per image date"></div>
         <div id="chart-tip" class="tip" role="status" hidden></div>
         <table id="chart-table" class="mini-table" hidden></table>
       </figure>
@@ -58,9 +58,9 @@
           <span id="list-count" class="muted"></span>
         </div>
         <div class="legend" aria-label="Legend">
-          <span class="lg"><i class="sw p1"></i>35–50% of clear dates</span>
-          <span class="lg"><i class="sw p2"></i>50–75%</span>
-          <span class="lg"><i class="sw p3"></i>75–100%</span>
+          <span class="lg"><i class="sw p1"></i>60–79% of clear dates</span>
+          <span class="lg"><i class="sw p2"></i>80–99%</span>
+          <span class="lg"><i class="sw p3"></i>every clear date</span>
           <span class="lg"><i class="sw ring"></i>possible fixed structure</span>
         </div>
         <ol id="list" class="hs-list"></ol>
@@ -99,4 +99,6 @@
 <script src="app.js"></script>
 </body>
 </html>
+
+
 

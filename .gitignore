@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 .env
 # Raw and intermediate PlanetScope data stay local (Planet licence: no redistribution)
-data/
+/data/
 # Image chips cut from Planet scenes are also Planet imagery
 review/chips/
 *.tif

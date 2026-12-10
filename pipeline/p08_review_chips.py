@@ -45,7 +45,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args()
 
-    dets = read_json(OUT / "detections.geojson")["features"]
+    # only mid-river detections are used on the map, so only those are checked
+    dets = [f for f in read_json(OUT / "detections.geojson")["features"] if not f["properties"]["at_bank"]]
     # detection -> hotspot membership, written by p07
     member = read_json(OUT / "detection_hotspot.json")
 
@@ -102,3 +103,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -1,0 +1,42 @@
+{
+ "2025-11-15": {
+  "detections": 952,
+  "mid_river": 382,
+  "channel_clear_pct": 99.6
+ },
+ "2025-12-06": {
+  "detections": 1093,
+  "mid_river": 435,
+  "channel_clear_pct": 90.9
+ },
+ "2025-12-28": {
+  "detections": 998,
+  "mid_river": 412,
+  "channel_clear_pct": 99.0
+ },
+ "2026-01-22": {
+  "detections": 1006,
+  "mid_river": 401,
+  "channel_clear_pct": 92.2
+ },
+ "2026-02-03": {
+  "detections": 1036,
+  "mid_river": 362,
+  "channel_clear_pct": 98.0
+ },
+ "2026-02-20": {
+  "detections": 830,
+  "mid_river": 165,
+  "channel_clear_pct": 97.8
+ },
+ "2026-03-23": {
+  "detections": 1019,
+  "mid_river": 482,
+  "channel_clear_pct": 76.7
+ },
+ "2026-04-06": {
+  "detections": 1305,
+  "mid_river": 635,
+  "channel_clear_pct": 97.4
+ }
+}

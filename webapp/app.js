@@ -19,7 +19,7 @@
   const byId = Object.fromEntries(hotspots.map((h) => [h.id, h]));
   const dates = D.dates;
 
-  const state = { period: "all", reach: "all", hideFixed: false, showDets: true, selected: null };
+  const state = { period: "all", reach: "all", hideFixed: false, showDets: false, selected: null };
 
   /* ---------- period helpers ---------- */
   function periodDates() {
@@ -39,7 +39,7 @@
     const reachOk = (d) => state.reach === "all" || !d.hotspot || (byId[d.hotspot] && byId[d.hotspot].reach === state.reach);
     return D.detections.filter((d) => pd.has(d.date) && reachOk(d));
   }
-  const pClass = (p) => (p >= 0.75 ? "p3" : p >= 0.5 ? "p2" : "p1");
+  const pClass = (p) => (p >= 0.999 ? "p3" : p >= 0.8 ? "p2" : "p1");
 
   /* ---------- filters ---------- */
   const periodSel = $("#f-period");
@@ -105,6 +105,14 @@
     }
     const hs = filteredHotspots();
     const top = new Set(hs.slice(0, 10).map((h) => h.id));
+    // zone outlines first, so the circles sit on top
+    hs.forEach((h) => {
+      if (!h.zone) return;
+      L.geoJSON(h.zone, {
+        interactive: false,
+        style: { color: css("--" + pClass(h.persistence)), weight: state.selected === h.id ? 2.5 : 1, opacity: state.selected === h.id ? 1 : 0.55, fillOpacity: state.selected === h.id ? 0.22 : 0.06 },
+      }).addTo(hsLayer);
+    });
     hs.slice().reverse().forEach((h) => {
       const fill = css("--" + pClass(h.persistence));
       const m = L.circleMarker([h.lat, h.lon], {
@@ -136,13 +144,14 @@
     $("#tiles").innerHTML = [
       [hs.length, "hotspots"],
       [pd.length, pd.length === 1 ? "image date" : "image dates"],
-      [dets.length.toLocaleString(), "boats detected"],
+      [dets.length.toLocaleString(), "mid-river boat sightings"],
       [`${D.channel_km2}`, "km² of river watched"],
     ].map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join("");
   }
 
   /* ---------- chart: boats per date (single series, one axis) ---------- */
   const tip = $("#chart-tip");
+  const DATE_NOTES = { "2026-02-20": "3 days after Tết (Lunar New Year): fewer boats out" };
   function renderChart() {
     const pd = new Set(periodDates());
     const counts = dates.map((d) => ({
@@ -180,7 +189,7 @@
       const c = counts[+r.dataset.i];
       r.addEventListener("mouseenter", () => {
         const pdI = (D.per_date[c.d] || {});
-        tip.innerHTML = `<b>${fmtDate(c.d)}</b>${c.n} boats detected<br>${pdI.mid_river ?? "–"} mid-river<br>river clear: ${c.clear ?? "–"}%`;
+        tip.innerHTML = `<b>${fmtDate(c.d)}</b>${c.n} boats mid-river<br>${pdI.detections != null ? pdI.detections - pdI.mid_river : "–"} more at the bank (not counted)<br>river clear: ${c.clear ?? "–"}%${DATE_NOTES[c.d] ? `<br><i>${DATE_NOTES[c.d]}</i>` : ""}`;
         tip.hidden = false;
         const box = el.getBoundingClientRect(), rb = r.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
         tip.style.left = Math.min(card.width - 150, rb.left - card.left + rb.width / 2 - 70) + "px";
@@ -189,8 +198,8 @@
       r.addEventListener("mouseleave", () => { tip.hidden = true; });
       r.addEventListener("click", () => { state.period = "d:" + c.d; periodSel.value = state.period; render(); });
     });
-    $("#chart-table").innerHTML = `<tr><th>Date</th><th>Boats</th><th>Mid-river</th><th>River clear</th></tr>` +
-      counts.map((c) => `<tr><td>${fmtDate(c.d)}</td><td>${c.n}</td><td>${(D.per_date[c.d] || {}).mid_river ?? "–"}</td><td>${c.clear ?? "–"}%</td></tr>`).join("");
+    $("#chart-table").innerHTML = `<tr><th>Date</th><th>Boats mid-river</th><th>At bank (not counted)</th><th>River clear</th></tr>` +
+      counts.map((c) => { const p = D.per_date[c.d] || {}; return `<tr><td>${fmtDate(c.d)}</td><td>${c.n}</td><td>${p.detections != null ? p.detections - p.mid_river : "–"}</td><td>${c.clear ?? "–"}%</td></tr>`; }).join("");
   }
   function niceStep(max) {
     const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
@@ -224,6 +233,7 @@
   /* ---------- detail ---------- */
   function select(id) {
     state.selected = id;
+    renderMap();
     const h = byId[id];
     const m = markers[id];
     map.flyTo([h.lat, h.lon], Math.max(map.getZoom(), 15), { duration: 0.6 });
@@ -246,7 +256,7 @@
       <button class="btn back" id="back">← All hotspots</button>
       <div><span class="muted">Rank ${h.rank} of ${hotspots.length} · ${h.reach}</span><h2>${h.id}</h2></div>
       <div class="card"><h3>Why it was flagged</h3><p class="why">${esc(h.why)}</p>
-        <div class="badges"><span class="badge">score ${h.score}</span>${h.at_bank_share >= 0.5 ? '<span class="badge">mostly at the bank</span>' : '<span class="badge">mid-river</span>'}${h.possible_fixed_structure ? '<span class="badge">possible fixed structure</span>' : ""}</div></div>
+        <div class="badges"><span class="badge">score ${h.score}</span><span class="badge">${h.density_x}× average boat density</span>${(h.near || []).length ? '<span class="badge">near the Vinh Xuong border checkpoint</span>' : ""}${h.possible_fixed_structure ? '<span class="badge">possible fixed structure</span>' : ""}</div></div>
       <div class="card"><h3>Every image date</h3><div class="timeline">${tl}</div>
         <div class="tl-legend"><span><i style="background:var(--p2)"></i>boats seen (number)</span><span><i style="border:2px solid var(--line)"></i>clear, no boats</span><span><i style="background:repeating-linear-gradient(45deg,var(--cloud) 0 3px,transparent 3px 6px);border:1px solid var(--cloud)"></i>cloud / no image</span></div></div>
       <div class="card"><h3>Facts</h3><dl class="facts">
@@ -254,8 +264,8 @@
         <dt>Seen</dt><dd>${h.n_seen} of ${h.n_clear} clear dates (${pct(h.persistence)})</dd>
         <dt>Boats per visit</dt><dd>~${h.mean_boats} on average, up to ${h.max_boats}</dd>
         <dt>Typical object</dt><dd>${h.median_length_m} m long, ${h.median_area_m2.toLocaleString()} m²</dd>
-        <dt>Position spread</dt><dd>${h.position_spread_m} m between dates</dd>
-        <dt>At the bank</dt><dd>${pct(h.at_bank_share)} of detections</dd></dl></div>
+        <dt>Zone size</dt><dd>${h.zone_km2} km² (${h.cells} cell${h.cells === 1 ? "" : "s"} of ${P.cell_m} × ${P.cell_m} m)</dd>
+        <dt>Boat density</dt><dd>${h.density_x}× the average for this river</dd></dl></div>
       <div class="card"><h3>Look for yourself</h3><div class="links">
         <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Google Maps satellite</a>
         <a class="btn" href="${cop}" target="_blank" rel="noopener">Copernicus Browser (Sentinel-2)</a></div>
@@ -263,7 +273,7 @@
       <p class="note">Limits: a hotspot shows where boats keep gathering. It does not prove mining, and it does not measure sand volumes.</p>`;
     el.hidden = false;
     el.scrollTop = 0;
-    $("#back").addEventListener("click", () => { el.hidden = true; state.selected = null; renderList(); });
+    $("#back").addEventListener("click", () => { el.hidden = true; state.selected = null; renderList(); renderMap(); });
     $("#back").focus();
   }
 
@@ -275,7 +285,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   const csvCell = (v) => { const s = Array.isArray(v) ? v.join(";") : String(v ?? ""); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const hsCols = ["id", "rank", "lat", "lon", "reach", "n_seen", "n_clear", "persistence", "mean_boats", "max_boats", "median_length_m", "median_area_m2", "at_bank_share", "possible_fixed_structure", "score", "dates_seen", "why"];
+  const hsCols = ["id", "rank", "lat", "lon", "reach", "cells", "zone_km2", "n_seen", "n_clear", "persistence", "mean_boats", "max_boats", "density_x", "median_length_m", "median_area_m2", "possible_fixed_structure", "score", "dates_seen", "why"];
   $("#dl-geojson").addEventListener("click", () => download("mekong_sandwatch_hotspots.geojson", JSON.stringify(D.hotspots, null, 1), "application/geo+json"));
   $("#dl-csv").addEventListener("click", () => download("mekong_sandwatch_hotspots.csv",
     [hsCols.join(",")].concat(hotspots.map((h) => hsCols.map((c) => csvCell(h[c])).join(","))).join("\n"), "text/csv"));
@@ -283,10 +293,10 @@
     const cols = ["id", "date", "lat", "lon", "length_m", "area_m2", "at_bank", "hotspot"];
     download("mekong_sandwatch_detections.csv", [cols.join(",")].concat(D.detections.map((d) => cols.map((c) => csvCell(d[c])).join(","))).join("\n"), "text/csv");
   });
-  $("#dates-table").innerHTML = `<tr><th>Date</th><th>River clear</th><th>Boats detected</th><th>Mid-river</th></tr>` +
-    dates.map((d) => { const p = D.per_date[d] || {}; return `<tr><td>${fmtDate(d)}</td><td>${p.clear_pct ?? "–"}%</td><td>${p.detections ?? "–"}</td><td>${p.mid_river ?? "–"}</td></tr>`; }).join("");
-  $("#hs-table").innerHTML = `<tr><th>Rank</th><th>ID</th><th>River</th><th>Seen</th><th>Boats/visit</th><th>Length</th><th>Lat, lon</th><th>Note</th></tr>` +
-    hotspots.map((h) => `<tr><td>${h.rank}</td><td>${h.id}</td><td>${h.reach}</td><td>${h.n_seen}/${h.n_clear}</td><td>${h.mean_boats}</td><td>${h.median_length_m} m</td><td>${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}</td><td>${h.possible_fixed_structure ? "possible fixed structure" : h.at_bank_share >= 0.5 ? "at bank" : ""}</td></tr>`).join("");
+  $("#dates-table").innerHTML = `<tr><th>Date</th><th>River clear</th><th>Boats mid-river</th><th>At bank (not counted)</th></tr>` +
+    dates.map((d) => { const p = D.per_date[d] || {}; return `<tr><td>${fmtDate(d)}</td><td>${p.clear_pct ?? "–"}%</td><td>${p.mid_river ?? "–"}</td><td>${p.detections != null ? p.detections - p.mid_river : "–"}</td></tr>`; }).join("");
+  $("#hs-table").innerHTML = `<tr><th>Rank</th><th>ID</th><th>River</th><th>Seen</th><th>Boats/visit</th><th>Density</th><th>Zone</th><th>Lat, lon</th><th>Note</th></tr>` +
+    hotspots.map((h) => `<tr><td>${h.rank}</td><td>${h.id}</td><td>${h.reach}</td><td>${h.n_seen}/${h.n_clear}</td><td>${h.mean_boats}</td><td>${h.density_x}×</td><td>${h.zone_km2} km²</td><td>${h.lat.toFixed(4)}, ${h.lon.toFixed(4)}</td><td>${[h.possible_fixed_structure ? "possible fixed structure" : "", (h.near || []).length ? "near border checkpoint" : ""].filter(Boolean).join("; ")}</td></tr>`).join("");
 
   /* ---------- about tab ---------- */
   const P = D.params;
@@ -298,10 +308,10 @@
     <ol>
       <li><b>River area.</b> River outline from OpenStreetMap plus a 75 m margin for boats moored at the bank (${D.channel_km2} km² of channel watched).</li>
       <li><b>Images.</b> ${dates.length} clear dry-season dates (${fmtDate(dates[0])} to ${fmtDate(dates[dates.length - 1])}) of 3 m PlanetScope surface reflectance, harmonized to Sentinel-2.</li>
-      <li><b>Clean-up.</b> Cloud, haze and shadow removed with Planet's UDM2 mask; all dates put on one 3 m grid and lined up with each other.</li>
+      <li><b>Clean-up.</b> Cloud, haze and shadow removed with Planet's UDM2 mask; all dates put on one 3 m grid and lined up with each other. An extra check removes small white clouds the mask missed, and the strip where their shadows fall (worked out from the sun's direction).</li>
       <li><b>Water.</b> Water index NDWI = (green − near-infrared) / (green + near-infrared). Pixels that are water on most dates form the river channel.</li>
-      <li><b>Boats.</b> Inside the channel, small patches that don't look like water (water index far below the river's, or much brighter/darker) and have boat-like size are detections.</li>
-      <li><b>Hotspots.</b> Detections within ${P.link_m} m of each other across dates are one place. A place is a hotspot if boats are there on at least ${P.min_dates} dates and on at least ${Math.round(P.min_persistence * 100)}% of the dates it was cloud-free. Hotspots are ranked by how often and how many boats are there.</li>
+      <li><b>Boats.</b> Inside the channel, each pixel is compared with the open water around it (within about 150 m, leaving other boats out of that average). Patches of at least 90 m² that are clearly brighter than the water or less water-like are detections. The outer 12 m of the river is skipped, and objects within 30 m of the bank are left out of the counts, because there moored boats and bank edges look alike at 3 m.</li>
+      <li><b>Hotspots.</b> The river is split into ${P.cell_m} × ${P.cell_m} m cells. A cell is a hotspot cell if boats were in it on at least ${Math.round(P.min_persistence * 100)}% of the dates it was cloud-free (and at least ${P.min_dates} dates), with on average at least ${P.density_x} times as many boats as a typical cell of this river (${P.background_per_cell} boats per date). The density rule keeps busy shipping lanes, where boats only pass through, from counting. Touching hotspot cells form a zone; large zones are split at their busiest points. Zones are ranked by how often and how many boats are there.</li>
     </ol>
     ${rv ? `<h3>How accurate is it?</h3><p>${esc(rv.summary)}</p>` : ""}
     <h3>Limits</h3>
@@ -310,7 +320,9 @@
       <li>Not live: Planet images reach us about 30 days after they are taken, and only cloud-free days are usable.</li>
       <li>${dates.length} dates is enough to see repeat patterns, not every visit. Boats present between image dates are missed.</li>
       <li>Ferries, fishing boats and houseboats also count as boats. Places with the same size and position every time are flagged as possible fixed structures.</li>
-      <li>Very small boats (under ~15 m) are hard to see at 3 m pixels.</li>
+      <li>Very small boats (under ~15 m) are hard to see at 3 m pixels. Boats moored within 30 m of the bank are not counted, so busy waterfronts and loading berths are under-represented. Dark-hulled boats that look darker than the water are also missed, because at 3 m they look like cloud shadows and current lines.</li>
+      <li>Activity changes with the calendar: 20 Feb 2026 is three days after Tết (Lunar New Year), and far fewer boats were out than on other dates.</li>
+      <li>Not every gathering is mining. ${hotspots.filter((h) => (h.near || []).length).length} of the ${hotspots.length} hotspots are within 3.5 km of the Vinh Xuong river border checkpoint (Cambodian border), where cargo boats wait for clearance and a car ferry crosses; they are marked. The Hau River near Chau Doc also has floating fish-farm villages.</li>
       <li>The study area covers the Tien River from the Cambodian border reach down to Tan Chau town, and the Hau River north of Chau Doc. The wide Tien reach east of Tan Chau (towards Hong Ngu) is not included yet.</li>
     </ul>
     <h3>Data and licence</h3>
@@ -327,6 +339,11 @@
   function render() { renderTiles(); renderChart(); renderList(); renderMap(); }
   render();
 })();
+
+
+
+
+
 
 
 

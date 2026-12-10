@@ -1,0 +1,101 @@
+{
+ "reference_date": "2025-11-15",
+ "grid": {
+  "crs": "EPSG:32648",
+  "pixel_m": 3.0,
+  "width": 7293,
+  "height": 7376
+ },
+ "river_area_km2": 49.24,
+ "channel_km2": 33.31,
+ "dates": {
+  "2025-11-15": {
+   "scenes": 2,
+   "clear_pct": 100.0,
+   "shift_px": [
+    0.0,
+    0.0
+   ],
+   "reg_tiles": 0,
+   "ndwi_threshold": -0.422,
+   "water_km2": 37.41
+  },
+  "2025-12-06": {
+   "scenes": 2,
+   "clear_pct": 99.6,
+   "shift_px": [
+    -0.5,
+    0.0
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.367,
+   "water_km2": 36.17
+  },
+  "2025-12-28": {
+   "scenes": 4,
+   "clear_pct": 99.7,
+   "shift_px": [
+    0.0,
+    -0.5
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.0,
+   "water_km2": 7.93
+  },
+  "2026-01-22": {
+   "scenes": 2,
+   "clear_pct": 96.1,
+   "shift_px": [
+    -0.5,
+    0.0
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.229,
+   "water_km2": 31.78
+  },
+  "2026-02-03": {
+   "scenes": 2,
+   "clear_pct": 100.0,
+   "shift_px": [
+    -0.5,
+    0.0
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.063,
+   "water_km2": 32.83
+  },
+  "2026-02-20": {
+   "scenes": 2,
+   "clear_pct": 98.3,
+   "shift_px": [
+    0.0,
+    0.0
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.17,
+   "water_km2": 31.79
+  },
+  "2026-03-23": {
+   "scenes": 3,
+   "clear_pct": 100.0,
+   "shift_px": [
+    -1.0,
+    -0.5
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.337,
+   "water_km2": 34.67
+  },
+  "2026-04-06": {
+   "scenes": 2,
+   "clear_pct": 100.0,
+   "shift_px": [
+    0.0,
+    0.0
+   ],
+   "reg_tiles": 6,
+   "ndwi_threshold": -0.352,
+   "water_km2": 35.6
+  }
+ }
+}

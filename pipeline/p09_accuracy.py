@@ -45,13 +45,15 @@ def main() -> None:
                             "rate": round(agree / len(both), 3) if both else None}
     main_r = res["reviewers"][names[0]]
     p_all, p_hs, p_out = main_r["all"], main_r["in_hotspots"], main_r["outside_hotspots"]
-    s = (f"We checked {len(sample)} random detections by eye on the 3 m images. "
+    s = (f"{len(sample)} random detections were checked visually on the 3 m images by an AI reviewer (Claude). "
          f"{p_all['boat']} were boats, {p_all['not_boat']} were not, {p_all['unclear']} were unclear "
          f"(precision {round(100 * p_all['precision'])}%). Inside hotspots: {round(100 * (p_hs['precision'] or 0))}% "
          f"({p_hs['boat']} of {p_hs['boat'] + p_hs['not_boat']}); outside hotspots: {round(100 * (p_out['precision'] or 0))}%.")
     if "agreement" in res and res["agreement"]["rate"] is not None:
-        s += (f" A second, independent reviewer (an image model) agreed on {round(100 * res['agreement']['rate'])}% "
+        s += (f" A second AI image model (Gemini), labelling independently, agreed on {round(100 * res['agreement']['rate'])}% "
               f"of the chips both could decide.")
+    s += (" This checks how often a detection is really a boat (precision); it does not measure how many boats"
+          " were missed. A check by team members is still to do.")
     res["summary"] = s
     write_json(OUT / "review_results.json", res)
     print(s)

@@ -25,10 +25,11 @@ Each step is one script in `pipeline/`. Run them in order with the project's Pyt
 | P03 | `p03_search_scenes.py` | Searches Planet's archive for dry-season dates that cover the river and are mostly cloud-free. |
 | P04 | `p04_order_scenes.py` | Picks the clearest dates within the quota budget, spread over the season. Orders 4-band surface reflectance + UDM2 cloud mask (clipped, harmonized to Sentinel-2) and downloads them. |
 | P05–P08 | `p05_preprocess.py` | Cloud/haze/shadow masking (UDM2), one shared 3 m UTM 48N grid, aligning the dates (phase correlation), water index (NDWI) and water mask, river channel. |
-| P09–P10 | `p06_detect.py` | Finds boats on each date: small patches inside the channel that don't look like water, with a boat-like size and shape. |
-| P11–P12 | `p07_hotspots.py` | Groups detections across dates into places, keeps places with boats on many clear dates, ranks them, and exports `webapp/data/data.js`. |
-| P13 | `p08_review_chips.py` | Cuts numbered image chips around a random sample of detections for a visual check. |
-| P14 | `p09_accuracy.py` | Turns the visual-check labels into precision numbers. |
+| P05, P09–P10 | `p06_detect.py` | Extra cloud and sun-direction shadow check (UDM2 misses small clouds over water). Finds boats on each date: patches of at least 90 m² that are brighter or less water-like than the open water around them (two-pass local average, so boats don't distort it). |
+| P11–P12 | `p07_hotspots.py` | 150 m cells, persistence and density rules, zones split at their busiest points, ranking, notes for zones near the Vinh Xuong border checkpoint and ferry. Exports `webapp/data/data.js`. |
+| P13 | `p08_review_chips.py` | Cuts numbered image chips around a random sample of mid-river detections for a visual check. |
+| P13 | `p08b_agy_review.py` | Second, independent labelling of the same chips by a Gemini model through the `agy` CLI. |
+| P14 | `p09_accuracy.py` | Turns the labels into precision numbers and reviewer agreement. |
 
 Setup:
 
@@ -40,13 +41,24 @@ python -m venv .venv
 
 ## Hotspot definition
 
-Detections from all dates within 45 m of each other are treated as one place. A place becomes a **hotspot** when both of these hold:
-- boats are seen there on at least **3 dates**
-- boats are seen on at least **35% of the dates that spot was cloud-free**
+The river channel is split into **150 m × 150 m cells**. A cell is a hotspot cell when all of these hold:
+- boats are seen in it on at least **3 dates**
+- boats are seen on at least **60% of the dates it was cloud-free**
+- on average it has at least **3× the boat density of a typical cell** of the river (so busy shipping lanes, where boats only pass through, don't count)
 
-The ranking score is `persistence × (1 + ln(average boats per visit))`.
+Touching hotspot cells form a zone; large zones are split at density peaks at least ~450 m apart. The ranking score is `persistence × (1 + ln(average boats per clear date))`.
+
+Only mid-river detections are used: objects within 30 m of the bank are left out, because at 3 m moored boats and bank edges look alike.
 
 Places with the same size and position on every date are flagged as **possible fixed structures** (pontoons, piers, fish cages), because they persist but may not be mining.
+
+## Results (v1, 8 dates, 15 Nov 2025 – 6 Apr 2026)
+
+- 33.31 km² of river channel watched; 3,274 mid-river boat sightings.
+- **13 hotspot zones**, all but one on the Tien River. The top three (about 0.8–1.1 km² each, 39–56 boats per date, seen on every clear date) lie in the wide reach just south of the Cambodian border.
+- **Caution:** 8 of the 13 zones, including the top 7, are within 3.5 km of the Vinh Xuong river border checkpoint and ferry (positions from OpenStreetMap). Some of these boats may be cargo boats waiting for border clearance rather than sand barges. The map marks them.
+- 20 Feb 2026 (three days after Tết) has far fewer boats than any other date.
+- **Visual check:** 120 random mid-river detections, labelled by Claude and independently by Gemini (both AI models): 88% are boats (96% inside hotspots, 79% outside); the two agree on 99% of chips both could decide. This measures precision only, not missed boats. A check by a team member is still to do.
 
 ## Data and licence
 
